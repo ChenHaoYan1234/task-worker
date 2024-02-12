@@ -16,11 +16,17 @@ MAX_WORKER = multiprocessing.cpu_count() - 1
 
 
 class TypeWorker(enum.Enum):
+    '''
+    Type of worker.
+    '''
     THREAD_TYPE = 0
     PROCESS_TYPE = 1
 
 
 class Status(enum.Enum):
+    '''
+    Status of a worker.
+    '''
     PENDING = 0
     FREE = 1
     CLOSED = 2
