@@ -1,18 +1,16 @@
 import typing
 
-from . import defines, taskWorker
+from .defines import Status, Task
+from .taskWorker import WorkerThread
 
 
 class WorkerPoolThread(object):
-    def __init__(self, workerCount: int = defines.MAX_WORKER, prefix: str = "worker") -> None:
+    def __init__(self, workerCount: int = 1, prefix: str = "PoolWorker") -> None:
         self._prefix = prefix
-        if workerCount > defines.MAX_WORKER:
-            raise ValueError()
-        self.workerType = defines.TypeWorker.THREAD
         self.workerCount = workerCount
-        workers: list[taskWorker.TaskWorker] = []
+        workers: list[WorkerThread] = []
         for i in range(workerCount):
-            workers.append(taskWorker.TaskWorker(defines.TypeWorker.THREAD,f"{prefix}{i}"))
+            workers.append(WorkerThread(f"{prefix}{i}"))
         self.workers = workers
         self.__closed = False
 
@@ -26,10 +24,10 @@ class WorkerPoolThread(object):
                 id = int(__name[len(self._prefix):])
                 return self.workers[id]
 
-    def addTask(self, task: defines.Task):
+    def put(self, task: Task):
         for worker in self.workers:
-            if worker.status == defines.Status.FREE:
-                worker.addTask(task)
+            if worker.status == Status.FREE:
+                worker.put(task)
                 break
 
     @property

@@ -1,15 +1,16 @@
 import atexit
 
-from . import defines, setting
+from .defines import Status
+from .setting import getGlobalSetting
 
 
 @atexit.register
 def cleanup():
     '''Clean up function to be called when the program exits'''
-    gs = setting.getGlobalSetting()
+    gs = getGlobalSetting()
     # Iterate through the worker table and close any open connections
     for key, value in list(gs.worker_table.items()):
-        if gs.worker_table[key].status != defines.Status.CLOSED:
+        if gs.worker_table[key].status != Status.CLOSED:
             gs.worker_table[key].close()
         # Unregister the connection from the global setting
         gs.unregister(value)

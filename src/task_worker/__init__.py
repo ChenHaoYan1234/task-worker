@@ -1,13 +1,12 @@
 from importlib.metadata import version
 
 from . import cleanup as _cleanup
-from .defines import MAX_WORKER, Error, Status, Task, TypeWorker
+from .defines import Error, Status, Task
 from .setting import Setting, getGlobalSetting, setGlobalSetting
-from .taskWorker import TaskWorker
-from .util import Table, dict2list, list2dict, list2table
+from .taskWorker import WorkerThread, WorkerProcess
 from .workerPool import WorkerPoolThread
 
 try:
-    __version__ = version("TaskWorker")
+    __version__ = version("task-worker")
 except:
     __version__ = "unknown"

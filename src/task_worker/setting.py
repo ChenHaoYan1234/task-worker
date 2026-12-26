@@ -1,19 +1,19 @@
-import typing
+from typing import TypedDict
 from multiprocessing.managers import BaseManager
+from .base import BaseTaskWorker
+from .workerPool import WorkerPoolThread
 
-from . import taskWorker, workerPool
 
-
-class PoolDict(typing.TypedDict):
+class PoolDict(TypedDict):
     name: str
-    pool: workerPool.WorkerPoolThread
-    workers: list[taskWorker.TaskWorker]
+    pool: WorkerPoolThread
+    workers: list[BaseTaskWorker]
 
 
 class Setting(object):
     def __init__(self) -> None:
         self.__manager: BaseManager | None = None
-        self.__worker_table: dict[str, taskWorker.TaskWorker] = {}
+        self.__worker_table: dict[str, BaseTaskWorker] = {}
         self.__pool_table: dict[str, PoolDict] = {}
 
     @property
@@ -29,26 +29,26 @@ class Setting(object):
         if isinstance(value, BaseManager):
             self.__manager = value
         else:
-            error = TypeError("")  # !TODO Add a error message.
+            error = TypeError("Please input a manager object!")
             raise error
 
-    def register(self, obj: taskWorker.TaskWorker | workerPool.WorkerPoolThread, name: str):
-        if isinstance(obj, taskWorker.TaskWorker):
+    def register(self, obj: BaseTaskWorker | WorkerPoolThread, name: str):
+        if isinstance(obj, BaseTaskWorker):
             self.__worker_table[name] = obj
-        elif isinstance(obj, workerPool.WorkerPoolThread):
+        elif isinstance(obj, WorkerPoolThread):
             self.__pool_table[name] = {
                 "name": name,
                 "pool": obj,
                 "workers": obj.workers
             }
 
-    def unregister(self, obj: taskWorker.TaskWorker | workerPool.WorkerPoolThread):
-        if isinstance(obj, taskWorker.TaskWorker):
+    def unregister(self, obj: BaseTaskWorker | WorkerPoolThread):
+        if isinstance(obj, BaseTaskWorker):
             for key, value in self.__worker_table.items():
                 if value == obj:
                     del self.__worker_table[key]
                     break
-        elif isinstance(obj, workerPool.WorkerPoolThread):
+        elif isinstance(obj, WorkerPoolThread):
             for key, item in self.__pool_table.items():
                 if item["pool"] == obj:
                     del self.__pool_table[key]
@@ -75,5 +75,5 @@ def setGlobalSetting(setting: Setting):
         global _GLOBAL_SETTING
         _GLOBAL_SETTING = setting
     else:
-        error = TypeError("Unknow type!")
+        error = TypeError("Please input a setting object!")
         raise error
